@@ -3,6 +3,7 @@
 @theme {
   --font-display: 'Chakra Petch', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1); /* Gentle ease-out shared by hovers, entrances, and view transitions */
 }
 
 /* Base XMB Carbon theme inspired by classic PS3 */
@@ -12,7 +13,6 @@
   --bg-rail: rgba(18, 18, 22, 0.78);
   --bg-surface: rgba(20, 20, 24, 0.74);
   --bg-surface-muted: rgba(34, 34, 40, 0.68);
-  --bg-icon: #f4f4f5;
   --bg-badge: rgba(228, 228, 231, 0.12);
   --border-main: rgba(161, 161, 170, 0.2);
   --border-strong: rgba(228, 228, 231, 0.55);
@@ -123,6 +123,62 @@ button:focus-visible {
   .xmb-wave-breathe {
     animation: none;
   }
+}
+
+/* Page-wide cross-fade for language, XMB color, and route changes (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-smooth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Monochrome logos (skills and consoles) painted through a mask so they follow the active XMB tint */
+.logo-mark {
+  display: block;
+  background-color: var(--logo-color, var(--text-secondary));
+  mask: var(--logo-url) center / contain no-repeat;
+  transition:
+    background-color 300ms var(--ease-smooth),
+    translate 300ms var(--ease-smooth);
+}
+
+/* On hover the logo simply takes its brand color, with no glow */
+.logo-card:hover .logo-mark {
+  background-color: var(--logo-tint);
+}
+
+/* Console logos also rise slightly with the card */
+.logo-card:hover .logo-lift {
+  translate: 0 -3px;
+}
+
+.logo-card:hover .logo-caption {
+  color: var(--text-primary);
+}
+
+/* Skill details modal: the component draws its own animated overlay, so the native backdrop stays clear */
+.skill-dialog::backdrop {
+  background: transparent;
+}
+
+/* Keep the page from scrolling behind an open modal */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Console logo stage: soft spotlight tinted by the active XMB accent */
+.device-stage {
+  background:
+    radial-gradient(ellipse 70% 65% at 50% 50%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.25) 100%);
 }
 
 /* Reading typography for rendered Markdown posts */

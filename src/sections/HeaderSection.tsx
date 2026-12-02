@@ -1,16 +1,14 @@
+import { useRef } from 'react' // Sidebar root reference for the first-load animation
 import { NavLink } from 'react-router' // Navigation links with active route state
 
+import { runSmoothTransition, useEnterAnimation } from '../animations.ts' // Cross-fades and first-load entrance
+
+import { LANGUAGE_OPTIONS, useLanguage } from '../i18n/language.ts' // Language switcher options and active copy
 import { XMB_COLOR_OPTIONS } from '../theme.ts' // Available tint presets for the XMB backdrop
 import type { XmbColorId } from '../theme.ts' // Active XMB color identifier
 
 // CONSTANTS
-const NAVIGATION_ITEMS = [
-  { to: '/', label: 'Perfil' },
-  { to: '/experience', label: 'Experiencia' },
-  { to: '/blog', label: 'Blog' },
-  { to: '/skills', label: 'Habilidades' },
-  { to: '/contact', label: 'Contacto' },
-]
+const NAVIGATION_ROUTES = ['/', '/experience', '/projects', '/blog', '/skills', '/utilities', '/contact'] // Labels come from the active language
 
 // TYPES
 type HeaderSectionProps = {
@@ -31,8 +29,13 @@ function getNavigationLinkClass({ isActive }: { isActive: boolean }): string {
 // ENTRY POINT
 // Sidebar with identity, primary navigation, and subtle XMB color selector
 export function HeaderSection({ xmbColor, onXmbColorChange }: HeaderSectionProps) {
+  const { language, messages, changeLanguage } = useLanguage()
+  const asideRef = useRef<HTMLElement>(null)
+  useEnterAnimation(asideRef)
+
   return (
     <aside
+      ref={asideRef}
       className="flex flex-col justify-between gap-6 rounded-2xl border border-[var(--border-main)] p-6 lg:sticky lg:top-10 lg:h-[calc(100dvh-5rem)]"
       style={{
         backgroundColor: 'var(--bg-rail)',
@@ -41,21 +44,26 @@ export function HeaderSection({ xmbColor, onXmbColorChange }: HeaderSectionProps
       }}
     >
       <div className="space-y-6">
-        <div className="space-y-2 border-b border-[var(--border-main)] pb-5">
+        <div data-enter className="space-y-2 border-b border-[var(--border-main)] pb-5">
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             Emilio Rubio
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-            Ingeniería Informática · Software, Sistemas y Tecnología
+            {messages.header.tagline}
           </p>
         </div>
 
-        <nav aria-label="Navegación principal">
+        <nav aria-label={messages.header.navigationLabel}>
           <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1">
-            {NAVIGATION_ITEMS.map((item) => (
-              <li key={item.to}>
-                <NavLink className={getNavigationLinkClass} end={item.to === '/'} to={item.to}>
-                  {item.label}
+            {NAVIGATION_ROUTES.map((route) => (
+              <li key={route} data-enter-item>
+                <NavLink
+                  className={getNavigationLinkClass}
+                  end={route === '/'}
+                  to={route}
+                  viewTransition
+                >
+                  {messages.header.navigation[route]}
                 </NavLink>
               </li>
             ))}
@@ -63,29 +71,70 @@ export function HeaderSection({ xmbColor, onXmbColorChange }: HeaderSectionProps
         </nav>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[var(--border-main)] pt-5">
-        <span className="text-xs font-medium text-[var(--text-muted)]">Color XMB</span>
-        <div role="group" aria-label="Color de fondo XMB" className="flex items-center gap-2">
-          {XMB_COLOR_OPTIONS.map((option) => {
-            const isSelected = option.id === xmbColor
+      <div data-enter className="space-y-4 border-t border-[var(--border-main)] pt-5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-[var(--text-muted)]">
+            {messages.header.languageLabel}
+          </span>
+          <div
+            role="group"
+            aria-label={messages.header.languageGroupLabel}
+            className="flex rounded-lg border border-[var(--border-main)] bg-[var(--bg-surface-muted)] p-0.5"
+          >
+            {LANGUAGE_OPTIONS.map((option) => {
+              const isSelected = option.id === language
 
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-label={`Color ${option.label}`}
-                aria-pressed={isSelected}
-                title={option.label}
-                onClick={() => onXmbColorChange(option.id)}
-                className={
-                  isSelected
-                    ? 'h-5 w-5 cursor-pointer rounded-full ring-2 ring-white ring-offset-2 ring-offset-neutral-950 transition-transform'
-                    : 'h-5 w-5 cursor-pointer rounded-full opacity-65 transition-opacity hover:opacity-100'
-                }
-                style={{ backgroundColor: option.swatch }}
-              />
-            )
-          })}
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  lang={option.id}
+                  aria-label={option.name}
+                  aria-pressed={isSelected}
+                  onClick={() => runSmoothTransition(() => changeLanguage(option.id))}
+                  className={
+                    isSelected
+                      ? 'cursor-pointer rounded-md bg-[var(--accent-soft)] px-2.5 py-1 font-display text-xs font-semibold text-[var(--text-primary)] transition-colors'
+                      : 'cursor-pointer rounded-md px-2.5 py-1 font-display text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]'
+                  }
+                >
+                  {option.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-[var(--text-muted)]">
+            {messages.header.colorLabel}
+          </span>
+          <div
+            role="group"
+            aria-label={messages.header.colorGroupLabel}
+            className="flex items-center gap-2"
+          >
+            {XMB_COLOR_OPTIONS.map((option) => {
+              const isSelected = option.id === xmbColor
+
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-label={`${messages.header.colorButtonPrefix} ${messages.header.colorNames[option.id]}`}
+                  aria-pressed={isSelected}
+                  title={messages.header.colorNames[option.id]}
+                  onClick={() => runSmoothTransition(() => onXmbColorChange(option.id))}
+                  className={
+                    isSelected
+                      ? 'h-5 w-5 cursor-pointer rounded-full ring-2 ring-white ring-offset-2 ring-offset-neutral-950 transition-transform'
+                      : 'h-5 w-5 cursor-pointer rounded-full opacity-65 transition-opacity hover:opacity-100'
+                  }
+                  style={{ backgroundColor: option.swatch }}
+                />
+              )
+            })}
+          </div>
         </div>
       </div>
     </aside>

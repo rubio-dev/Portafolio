@@ -1,26 +1,26 @@
-import { useEffect, useState } from 'react' // Active XMB color state and persistence
+import { Suspense, lazy, useEffect, useState } from 'react' // XMB color state, persistence, and lazy routes
 import { Navigate, Route, Routes, useLocation } from 'react-router' // SPA routes and current location
 
 import { AboutSection } from './sections/AboutSection.tsx' // General profile view
-import { BlogPostSection } from './sections/BlogPostSection.tsx' // Single Markdown blog post view
 import { BlogSection } from './sections/BlogSection.tsx' // Personal blog list view
 import { ContactSection } from './sections/ContactSection.tsx' // Contact view
 import { ExperienceSection } from './sections/ExperienceSection.tsx' // Work experience and internships view
 import { HeaderSection } from './sections/HeaderSection.tsx' // Sidebar identity and navigation
+import { ProjectsSection } from './sections/ProjectsSection.tsx' // Personal projects view
 import { SkillsSection } from './sections/SkillsSection.tsx' // Technical skills view
+import { UtilitiesSection } from './sections/UtilitiesSection.tsx' // External links view
+import { useLanguage } from './i18n/language.ts' // Active language copy
+import { preloadSkillIcons } from './skills.ts' // Warms the cache with skill logos
 import { DEFAULT_XMB_COLOR, XMB_COLOR_OPTIONS } from './theme.ts' // Available XMB color palettes
 import type { XmbColorId, XmbColorOption } from './theme.ts' // XMB palette types
 
 // CONSTANTS
 const XMB_COLOR_STORAGE_KEY = 'portafolio-xmb-color' // Key in localStorage for the chosen XMB tint
 
-const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Emilio Rubio — Perfil',
-  '/experience': 'Emilio Rubio — Experiencia',
-  '/blog': 'Emilio Rubio — Blog',
-  '/skills': 'Emilio Rubio — Habilidades',
-  '/contact': 'Emilio Rubio — Contacto',
-}
+// Markdown rendering is only needed when a post is opened, so it ships in its own chunk
+const BlogPostSection = lazy(() =>
+  import('./sections/BlogPostSection.tsx').then((module) => ({ default: module.BlogPostSection })),
+)
 
 // FUNCTIONS
 // Reads the persisted XMB tint when present and valid
@@ -141,6 +141,7 @@ function XmbWaveBackdrop({ palette }: { palette: XmbColorOption }) {
 export function App() {
   const [xmbColor, setXmbColor] = useState<XmbColorId>(readInitialXmbColor)
   const location = useLocation()
+  const { messages } = useLanguage()
 
   // Resolve the active palette to tint the SVG wave ribbons
   const activePalette =
@@ -152,10 +153,24 @@ export function App() {
     window.localStorage.setItem(XMB_COLOR_STORAGE_KEY, xmbColor)
   }, [xmbColor])
 
+  // Preload skill logos once the browser is idle so the skills view opens instantly
+  useEffect(() => {
+    // Safari lacks requestIdleCallback, so fall back to a short delay after the first paint
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(preloadSkillIcons)
+
+      return () => window.cancelIdleCallback(idleId)
+    }
+
+    const timeoutId = setTimeout(preloadSkillIcons, 1500) // Milliseconds after mount
+
+    return () => clearTimeout(timeoutId)
+  }, [])
+
   // Update the browser tab title based on the active route
   useEffect(() => {
-    document.title = ROUTE_TITLES[location.pathname] ?? 'Emilio Rubio'
-  }, [location.pathname])
+    document.title = messages.meta.routeTitles[location.pathname] ?? messages.meta.fallbackTitle
+  }, [location.pathname, messages])
 
   return (
     <div
@@ -169,7 +184,7 @@ export function App() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-neutral-950"
       >
-        Saltar al contenido principal
+        {messages.common.skipToContent}
       </a>
 
       <div className="relative z-10 mx-auto grid min-h-dvh max-w-6xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[270px_1fr] lg:gap-8 lg:py-10">
@@ -179,9 +194,20 @@ export function App() {
           <Routes>
             <Route path="/" element={<AboutSection />} />
             <Route path="/experience" element={<ExperienceSection />} />
+            <Route path="/projects" element={<ProjectsSection />} />
             <Route path="/blog" element={<BlogSection />} />
-            <Route path="/blog/:slug" element={<BlogPostSection />} />
+            <Route
+              path="/blog/:slug"
+              element={
+                <Suspense
+                  fallback={<p className="text-sm text-[var(--text-muted)]">{messages.common.loading}</p>}
+                >
+                  <BlogPostSection />
+                </Suspense>
+              }
+            />
             <Route path="/skills" element={<SkillsSection />} />
+            <Route path="/utilities" element={<UtilitiesSection />} />
             <Route path="/contact" element={<ContactSection />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

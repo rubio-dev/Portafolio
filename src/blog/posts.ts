@@ -1,21 +1,27 @@
-// CONSTANTS
-export const BLOG_TOPICS = ['Todas', 'Software', 'Sistemas', 'Hardware y Mods']
+import { DATE_LOCALES } from '../i18n/language.ts' // Intl locale per language
+import type { Language } from '../i18n/language.ts' // Supported language identifiers
 
+// CONSTANTS
+// Topic identifiers used in frontmatter; visible labels come from messages.blog.topics
+export const BLOG_TOPICS = ['Software', 'Sistemas', 'Hardware y Mods']
+
+const DEFAULT_POST_LANGUAGE: Language = 'es' // Language of files without a suffix (bienvenida.md)
 const WORDS_PER_MINUTE = 200 // Average reading speed for estimating duration
-const POST_DATE_FORMATTER = new Intl.DateTimeFormat('es-MX', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
 const RAW_POST_FILES = import.meta.glob('../posts/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
 }) as Record<string, string>
 
+// Every language version of every post, parsed once when the module loads
+const ALL_POST_VERSIONS = Object.entries(RAW_POST_FILES).map(([filePath, rawMarkdown]) =>
+  buildPost(filePath, rawMarkdown),
+)
+
 // TYPES
 export type BlogPost = {
   slug: string // URL slug used in /blog/:slug
+  language: Language // Language the post is written in
   title: string // Main post title
   date: string // ISO date (YYYY-MM-DD) used for sorting
   topic: string // Visible category used for filtering
@@ -25,11 +31,16 @@ export type BlogPost = {
 }
 
 // FUNCTIONS
-// Extracts a clean slug from the Markdown file path
-function extractSlug(filePath: string): string {
+// Reads slug and language from the file name: post.md is Spanish, post.en.md is English
+function parseFileName(filePath: string): { slug: string; language: Language } {
   const fileName = filePath.split('/').pop() ?? ''
+  const match = fileName.match(/^(.+?)(?:\.(es|en))?\.md$/)
 
-  return fileName.replace(/\.md$/, '')
+  if (!match) {
+    return { slug: fileName, language: DEFAULT_POST_LANGUAGE }
+  }
+
+  return { slug: match[1], language: (match[2] as Language | undefined) ?? DEFAULT_POST_LANGUAGE }
 }
 
 // Estimates reading time in minutes from the Markdown word count
@@ -68,11 +79,12 @@ function parseFrontmatter(rawMarkdown: string): { metadata: Record<string, strin
 
 // Builds a typed blog post from a raw Markdown file
 function buildPost(filePath: string, rawMarkdown: string): BlogPost {
-  const slug = extractSlug(filePath)
+  const { slug, language } = parseFileName(filePath)
   const { metadata, content } = parseFrontmatter(rawMarkdown)
 
   return {
     slug,
+    language,
     title: metadata.title || slug,
     date: metadata.date || '2026-12-01',
     topic: metadata.topic || 'Software',
@@ -82,9 +94,29 @@ function buildPost(filePath: string, rawMarkdown: string): BlogPost {
   }
 }
 
+// Picks the version of each post written in the requested language, falling back to the original
+function selectPostVersions(language: Language): BlogPost[] {
+  const postsBySlug = new Map<string, BlogPost>()
+
+  // Keep the first version seen per slug unless a version in the requested language appears
+  for (const post of ALL_POST_VERSIONS) {
+    const current = postsBySlug.get(post.slug)
+    const isPreferred =
+      post.language === language || (current?.language !== language && post.language === DEFAULT_POST_LANGUAGE)
+
+    if (!current || isPreferred) {
+      postsBySlug.set(post.slug, post)
+    }
+  }
+
+  return [...postsBySlug.values()].sort((firstPost, secondPost) =>
+    secondPost.date.localeCompare(firstPost.date),
+  )
+}
+
 // ENTRY POINT
-// Formats an ISO date (YYYY-MM-DD) for Spanish display
-export function formatPostDate(isoDate: string): string {
+// Formats an ISO date (YYYY-MM-DD) in the reader's language
+export function formatPostDate(isoDate: string, language: Language): string {
   const [year, month, day] = isoDate.split('-').map(Number)
 
   if (!year || !month || !day) {
@@ -92,18 +124,21 @@ export function formatPostDate(isoDate: string): string {
   }
 
   const parsedDate = new Date(year, month - 1, day)
+  const formatter = new Intl.DateTimeFormat(DATE_LOCALES[language], {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 
-  return POST_DATE_FORMATTER.format(parsedDate)
+  return formatter.format(parsedDate)
 }
 
-// Returns all blog posts sorted from newest to oldest
-export function getAllPosts(): BlogPost[] {
-  return Object.entries(RAW_POST_FILES)
-    .map(([filePath, rawMarkdown]) => buildPost(filePath, rawMarkdown))
-    .sort((firstPost, secondPost) => secondPost.date.localeCompare(firstPost.date))
+// Returns all blog posts in the requested language, sorted from newest to oldest
+export function getAllPosts(language: Language): BlogPost[] {
+  return selectPostVersions(language)
 }
 
-// Finds a single blog post by its slug
-export function getPostBySlug(slug: string): BlogPost | undefined {
-  return getAllPosts().find((post) => post.slug === slug)
+// Finds a single blog post by its slug in the requested language
+export function getPostBySlug(slug: string, language: Language): BlogPost | undefined {
+  return selectPostVersions(language).find((post) => post.slug === slug)
 }

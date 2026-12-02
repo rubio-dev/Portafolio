@@ -1,83 +1,170 @@
-// CONSTANTS
-const PRACTICAL_SKILLS: SkillItem[] = [
-  { name: 'C#', image: '/tech/csharp.svg', alt: 'Logo de C#' },
-  { name: '.NET', image: '/tech/dotnet.svg', alt: 'Logo de .NET' },
-  { name: 'PHP', image: '/tech/php.svg', alt: 'Logo de PHP' },
-  { name: 'SQL Server', image: '/tech/sqlserver.svg', alt: 'Logo de Microsoft SQL Server' },
-  { name: 'HTML', image: '/tech/html5.svg', alt: 'Logo de HTML5' },
-  { name: 'CSS', image: '/tech/css3.svg', alt: 'Logo de CSS3' },
-  { name: 'JavaScript', image: '/tech/javascript.svg', alt: 'Logo de JavaScript' },
-  { name: 'Servidores Linux', image: '/tech/linux.svg', alt: 'Logo de Linux' },
-  { name: 'SSH', image: '/tech/ssh.svg', alt: 'Ícono de terminal segura para SSH' },
-  { name: 'Apache', image: '/tech/apache.svg', alt: 'Logo de Apache HTTP Server' },
-  { name: 'Windows Server', image: '/tech/windows.svg', alt: 'Logo de Windows Server' },
-  { name: 'Cómputo en la Nube', image: '/tech/cloud.svg', alt: 'Ícono de cómputo en la nube' },
-  { name: 'Podman', image: '/tech/podman.svg', alt: 'Logo de Podman' },
-  { name: 'Docker', image: '/tech/docker.svg', alt: 'Logo de Docker' },
-  { name: 'WSL2', image: '/tech/wsl.svg', alt: 'Ícono de terminal para WSL2' },
-  { name: 'Git', image: '/tech/git.svg', alt: 'Logo de Git' },
-  { name: 'pnpm', image: '/tech/pnpm.svg', alt: 'Logo de pnpm' },
-  { name: 'GitHub Actions', image: '/tech/githubactions.svg', alt: 'Logo de GitHub Actions' },
-  { name: 'Agentes de IA', image: '/tech/ai-agents.svg', alt: 'Ícono de orquestación de agentes de IA' },
-]
+import { useCallback, useLayoutEffect, useRef, useState } from 'react' // Section refs, dialog lifecycle, and selection state
+import type { CSSProperties } from 'react' // Typing for inline CSS custom properties
 
-const GENERAL_SKILLS: SkillItem[] = [
-  { name: 'Node.js', image: '/tech/nodejs.svg', alt: 'Logo de Node.js' },
-  { name: 'NestJS', image: '/tech/nestjs.svg', alt: 'Logo de NestJS' },
-  { name: 'Fastify', image: '/tech/fastify.svg', alt: 'Logo de Fastify' },
-  { name: 'Drizzle ORM', image: '/tech/drizzle.svg', alt: 'Logo de Drizzle ORM' },
-  { name: 'Go', image: '/tech/go.svg', alt: 'Logo de Go' },
-  { name: 'Rust', image: '/tech/rust.svg', alt: 'Logo de Rust' },
-  { name: 'React', image: '/tech/react.svg', alt: 'Logo de React' },
-  { name: 'React Native', image: '/tech/reactnative.svg', alt: 'Logo de React Native' },
-  { name: 'Expo', image: '/tech/expo.svg', alt: 'Logo de Expo' },
-  { name: 'TypeScript', image: '/tech/typescript.svg', alt: 'Logo de TypeScript' },
-  { name: 'Vite', image: '/tech/vite.svg', alt: 'Logo de Vite' },
-  { name: 'Tailwind CSS', image: '/tech/tailwindcss.svg', alt: 'Logo de Tailwind CSS' },
-  { name: 'PostgreSQL', image: '/tech/postgresql.svg', alt: 'Logo de PostgreSQL' },
-  { name: 'MySQL', image: '/tech/mysql.svg', alt: 'Logo de MySQL' },
-  { name: 'SurrealDB', image: '/tech/surrealdb.svg', alt: 'Logo de SurrealDB' },
-  { name: 'Meilisearch', image: '/tech/meilisearch.svg', alt: 'Logo de Meilisearch' },
-  { name: 'Valkey', image: '/tech/valkey.svg', alt: 'Ícono de Valkey' },
-  { name: 'SeaweedFS (S3)', image: '/tech/seaweedfs.svg', alt: 'Ícono de almacenamiento S3 SeaweedFS' },
-  { name: 'EF Core y Dapper', image: '/tech/orm.svg', alt: 'Ícono de acceso a datos para EF Core y Dapper' },
-  { name: 'Turborepo', image: '/tech/turborepo.svg', alt: 'Logo de Turborepo' },
-  { name: 'xUnit', image: '/tech/xunit.svg', alt: 'Ícono de pruebas unitarias para xUnit' },
-  { name: 'Vitest', image: '/tech/vitest.svg', alt: 'Logo de Vitest' },
-  { name: 'Playwright', image: '/tech/playwright.svg', alt: 'Logo de Playwright' },
-]
+import { animateDialogIn, animateDialogOut, useEnterAnimation } from '../animations.ts' // Section entrance and modal motion
+import { localize, useLanguage } from '../i18n/language.ts' // Active language and localized names
+import { GENERAL_SKILLS, PRACTICAL_SKILLS } from '../skills.ts' // Skill groups shown in each bento card
+import type { SkillItem } from '../skills.ts' // Skill card data shape
 
 // TYPES
-type SkillItem = {
-  name: string // Visible technology name
-  image: string // Public folder logo path
-  alt: string // Descriptive alt text for accessibility
+type SelectedSkill = {
+  skill: SkillItem // Technology shown in the dialog
+  groupTitle: string // Group the technology belongs to, shown as a badge
+}
+
+// FUNCTIONS
+// Logo path and tints travel as CSS variables consumed by the .logo-mark rules
+function getLogoStyle(skill: SkillItem): CSSProperties {
+  return {
+    '--logo-url': `url(${skill.image})`,
+    '--logo-tint': skill.color ?? 'var(--accent)',
+  } as CSSProperties
 }
 
 // COMPONENTS
-// Card displaying a technology logo and name
-function SkillCard({ skill }: { skill: SkillItem }) {
+// Button card with a monochrome XMB-style logo; opens the technology details on click
+function SkillCard({ skill, onSelect }: { skill: SkillItem; onSelect: () => void }) {
+  const { language } = useLanguage()
+
   return (
-    <figure className="flex flex-col items-center justify-between gap-3 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface-muted)] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
-      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--bg-icon)] p-2">
-        <img
-          src={skill.image}
-          alt={skill.alt}
-          loading="lazy"
-          className="max-h-full max-w-full object-contain"
-        />
+    <button
+      type="button"
+      data-enter-item
+      aria-haspopup="dialog"
+      onClick={onSelect}
+      className="logo-card flex cursor-pointer flex-col items-center justify-between gap-3 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface-muted)] px-3 py-5 transition-[translate,border-color] duration-300 ease-smooth hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+      style={getLogoStyle(skill)}
+    >
+      <span className="flex h-10 w-10 items-center justify-center">
+        <span aria-hidden="true" className="logo-mark h-9 w-9" />
+      </span>
+      <span className="logo-caption text-center text-xs font-semibold text-[var(--text-secondary)] transition-colors duration-300 ease-smooth sm:text-sm">
+        {localize(skill.name, language)}
+      </span>
+    </button>
+  )
+}
+
+// Animated modal explaining one technology; closes with the X button, Escape, or a click outside the panel
+function SkillDialog({ selected, onClosed }: { selected: SelectedSkill; onClosed: () => void }) {
+  const { language, messages } = useLanguage()
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const isClosingRef = useRef(false)
+  const { skill, groupTitle } = selected
+
+  // Open as a modal before the first paint so the entrance starts from its hidden state
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+
+    if (!dialog) {
+      return
+    }
+
+    // Guard against double opening when React re-runs effects in development
+    if (!dialog.open) {
+      dialog.showModal()
+    }
+
+    animateDialogIn(dialog)
+
+    return () => {
+      if (dialog.open) {
+        dialog.close()
+      }
+    }
+  }, [])
+
+  // Play the exit, then close natively (focus returns to the card) and unmount
+  const requestClose = useCallback(async () => {
+    const dialog = dialogRef.current
+
+    if (!dialog || isClosingRef.current) {
+      return
+    }
+
+    isClosingRef.current = true
+    await animateDialogOut(dialog)
+    dialog.close()
+    onClosed()
+  }, [onClosed])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="skill-dialog-title"
+      aria-describedby="skill-dialog-description"
+      onCancel={(event) => {
+        // Escape: run the exit animation instead of closing instantly
+        event.preventDefault()
+        void requestClose()
+      }}
+      className="skill-dialog fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0"
+    >
+      <div
+        data-dialog-overlay
+        aria-hidden="true"
+        onClick={() => void requestClose()}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      />
+
+      <div className="pointer-events-none relative flex h-full items-center justify-center p-4">
+        <div
+          data-dialog-panel
+          className="pointer-events-auto relative w-full max-w-md space-y-4 rounded-2xl border border-[var(--border-strong)] p-6 sm:p-8"
+          style={{
+            ...getLogoStyle(skill),
+            '--logo-color': skill.color ?? 'var(--accent)',
+            backgroundColor: 'var(--bg-rail)',
+            boxShadow: 'var(--surface-shadow)',
+            backdropFilter: 'blur(var(--surface-blur))',
+          } as CSSProperties}
+        >
+          <button
+            type="button"
+            aria-label={messages.skills.closeDetails}
+            onClick={() => void requestClose()}
+            className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors duration-300 ease-smooth hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+
+          <span data-dialog-item aria-hidden="true" className="logo-mark h-14 w-14" />
+
+          <span
+            data-dialog-item
+            className="inline-block rounded-md bg-[var(--bg-badge)] px-2.5 py-0.5 font-display text-xs font-semibold text-[var(--accent)]"
+          >
+            {groupTitle}
+          </span>
+
+          <h3 data-dialog-item id="skill-dialog-title" className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            {localize(skill.name, language)}
+          </h3>
+
+          <p data-dialog-item id="skill-dialog-description" className="leading-relaxed text-[var(--text-secondary)]">
+            {localize(skill.description, language)}
+          </p>
+        </div>
       </div>
-      <figcaption className="text-center text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
-        {skill.name}
-      </figcaption>
-    </figure>
+    </dialog>
   )
 }
 
 // Bento container for a skill group with an item count badge
-function SkillGroup({ title, skills }: { title: string; skills: SkillItem[] }) {
+function SkillGroup({
+  title,
+  skills,
+  onSelect,
+}: {
+  title: string
+  skills: SkillItem[]
+  onSelect: (selected: SelectedSkill) => void
+}) {
   return (
     <div
+      data-enter
       className="space-y-5 rounded-2xl border border-[var(--border-main)] p-6 sm:p-8"
       style={{
         backgroundColor: 'var(--bg-surface)',
@@ -94,7 +181,11 @@ function SkillGroup({ title, skills }: { title: string; skills: SkillItem[] }) {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {skills.map((skill) => (
-          <SkillCard key={skill.name} skill={skill} />
+          <SkillCard
+            key={localize(skill.name, 'es')}
+            skill={skill}
+            onSelect={() => onSelect({ skill, groupTitle: title })}
+          />
         ))}
       </div>
     </div>
@@ -102,11 +193,19 @@ function SkillGroup({ title, skills }: { title: string; skills: SkillItem[] }) {
 }
 
 // ENTRY POINT
-// Technical skills view grouped by proficiency level
+// Technical skills view grouped by proficiency level, with a details dialog per technology
 export function SkillsSection() {
+  const { messages } = useLanguage()
+  const [selected, setSelected] = useState<SelectedSkill | null>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  useEnterAnimation(sectionRef)
+
+  const closeDialog = useCallback(() => setSelected(null), [])
+
   return (
-    <section id="skills" className="space-y-6">
+    <section ref={sectionRef} id="skills" className="space-y-6">
       <div
+        data-enter
         className="space-y-2 rounded-2xl border border-[var(--border-main)] p-6 sm:p-8"
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -115,16 +214,18 @@ export function SkillsSection() {
         }}
       >
         <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-          Habilidades
+          {messages.skills.title}
         </h2>
         <p className="max-w-2xl leading-relaxed text-[var(--text-secondary)]">
-          Tecnologías con las que he trabajado en proyectos reales y herramientas que conozco de
-          forma general.
+          {messages.skills.description}
         </p>
+        <p className="text-sm text-[var(--text-muted)]">{messages.skills.hint}</p>
       </div>
 
-      <SkillGroup title="Manejo Práctico" skills={PRACTICAL_SKILLS} />
-      <SkillGroup title="Conocimiento General" skills={GENERAL_SKILLS} />
+      <SkillGroup title={messages.skills.practicalTitle} skills={PRACTICAL_SKILLS} onSelect={setSelected} />
+      <SkillGroup title={messages.skills.generalTitle} skills={GENERAL_SKILLS} onSelect={setSelected} />
+
+      {selected && <SkillDialog selected={selected} onClosed={closeDialog} />}
     </section>
   )
 }
