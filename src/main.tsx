@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client' // React 19 DOM root renderer
 import { BrowserRouter } from 'react-router' // Client-side routing for the SPA
 
 import { App } from './App.tsx' // Root portfolio component
+import { LanguageProvider } from './i18n/LanguageProvider.tsx' // Active language for the whole app
 import './index.css' // Base Tailwind CSS and theme styles
 
 // ENTRY POINT
@@ -16,7 +17,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </BrowserRouter>
   </StrictMode>,
 )

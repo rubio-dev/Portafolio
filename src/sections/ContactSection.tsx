@@ -1,4 +1,7 @@
-import { useState } from 'react' // Visual confirmation state when copying the email address
+import { useRef, useState } from 'react' // Section root reference and email copy confirmation state
+
+import { useEnterAnimation } from '../animations.ts' // Section entrance animation
+import { useLanguage } from '../i18n/language.ts' // Active language copy
 
 // CONSTANTS
 const CONTACT_EMAIL = 'rubio.devv@gmail.com' // Primary contact email address
@@ -7,6 +10,10 @@ const CONTACT_EMAIL = 'rubio.devv@gmail.com' // Primary contact email address
 // Contact view with direct links and one-click email copy
 export function ContactSection() {
   const [copied, setCopied] = useState(false)
+  const { messages } = useLanguage()
+  const copy = messages.contact
+  const sectionRef = useRef<HTMLElement>(null)
+  useEnterAnimation(sectionRef)
 
   // Copy email address to clipboard with temporary confirmation
   async function handleCopyEmail() {
@@ -21,8 +28,9 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contact" className="space-y-6">
+    <section ref={sectionRef} id="contact" className="space-y-6">
       <div
+        data-enter
         className="space-y-2 rounded-2xl border border-[var(--border-main)] p-6 sm:p-8"
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -30,14 +38,15 @@ export function ContactSection() {
           backdropFilter: 'blur(var(--surface-blur))',
         }}
       >
-        <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Contacto</h2>
-        <p className="max-w-2xl leading-relaxed text-[var(--text-secondary)]">
-          Para oportunidades, colaboraciones, consultas técnicas o platicar sobre hardware clásico.
-        </p>
+        <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+          {copy.title}
+        </h2>
+        <p className="max-w-2xl leading-relaxed text-[var(--text-secondary)]">{copy.description}</p>
       </div>
 
       <address className="grid gap-4 not-italic sm:grid-cols-2">
         <div
+          data-enter
           className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-main)] p-6"
           style={{
             backgroundColor: 'var(--bg-surface)',
@@ -46,7 +55,7 @@ export function ContactSection() {
           }}
         >
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-[var(--text-muted)]">Correo Electrónico</p>
+            <p className="text-xs font-semibold text-[var(--text-muted)]">{copy.emailLabel}</p>
             <a
               className="block break-all text-lg font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
               href={`mailto:${CONTACT_EMAIL}`}
@@ -60,13 +69,14 @@ export function ContactSection() {
             onClick={handleCopyEmail}
             className="w-fit cursor-pointer rounded-lg border border-[var(--border-main)] bg-[var(--bg-surface-muted)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
           >
-            {copied ? 'Correo copiado' : 'Copiar correo'}
+            {copied ? copy.emailCopied : copy.copyEmail}
           </button>
         </div>
 
         <a
+          data-enter
           href="https://github.com/rubio-dev"
-          className="group flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-main)] p-6 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+          className="group flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-main)] p-6 transition-[translate,border-color] duration-300 ease-smooth hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
           style={{
             backgroundColor: 'var(--bg-surface)',
             boxShadow: 'var(--surface-shadow)',
@@ -81,7 +91,7 @@ export function ContactSection() {
           </div>
 
           <span className="font-display text-sm font-semibold text-[var(--accent)]">
-            Ver repositorios -&gt;
+            {copy.viewRepositories}
           </span>
         </a>
       </address>
