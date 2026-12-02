@@ -35,15 +35,6 @@ const ES_MESSAGES = {
     } as Record<string, string>,
     languageLabel: 'Idioma',
     languageGroupLabel: 'Idioma del sitio',
-    colorLabel: 'Color XMB',
-    colorGroupLabel: 'Color de fondo XMB',
-    colorButtonPrefix: 'Color',
-    colorNames: {
-      carbon: 'Carbón',
-      emerald: 'Esmeralda',
-      crimson: 'Carmesí',
-      amber: 'Ámbar',
-    } as Record<string, string>,
   },
   about: {
     title: 'Código, servidores y hardware.',
@@ -186,15 +177,6 @@ const EN_MESSAGES: Messages = {
     },
     languageLabel: 'Language',
     languageGroupLabel: 'Site language',
-    colorLabel: 'XMB color',
-    colorGroupLabel: 'XMB background color',
-    colorButtonPrefix: 'Color',
-    colorNames: {
-      carbon: 'Carbon',
-      emerald: 'Emerald',
-      crimson: 'Crimson',
-      amber: 'Amber',
-    },
   },
   about: {
     title: 'Code, servers, and hardware.',

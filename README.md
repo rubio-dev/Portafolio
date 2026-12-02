@@ -5,10 +5,10 @@ Personal portfolio and technical blog built with **Vite**, **React**, **TypeScri
 ## Features
 
 - **Multi-view SPA** with React Router (`/`, `/experience`, `/projects`, `/blog`, `/blog/:slug`, `/skills`, `/utilities`, `/contact`).
-- **XMB-inspired dark theme** with GPU-composited flowing wave ribbons and selectable color tints (Carbon, Emerald, Crimson, Amber).
+- **XMB-inspired maroon theme** with GPU-composited flowing wave ribbons.
 - **Markdown Blog** powered by `react-markdown` + `remark-gfm`, automatically discovering `.md` files in `src/posts/`.
 - **Bilingual UI (Spanish / English)** with a language switcher, browser-language detection, and copy in `src/i18n/messages.ts`.
-- **Hardware & Tech Showcases** with monochrome console logos (`public/devices/`) and technology logos (`public/tech/`) tinted by the active XMB color, sized for equal optical weight.
+- **Hardware & Tech Showcases** with monochrome console logos (`public/devices/`) and technology logos (`public/tech/`) tinted by the theme accent, sized for equal optical weight.
 
 ## Scripts
 

@@ -4,17 +4,9 @@ import { NavLink, useLocation } from 'react-router' // Navigation links with act
 import { runSmoothTransition, useEnterAnimation } from '../animations.ts' // Cross-fades and first-load entrance
 
 import { LANGUAGE_OPTIONS, useLanguage } from '../i18n/language.ts' // Language switcher options and active copy
-import { XMB_COLOR_OPTIONS } from '../theme.ts' // Available tint presets for the XMB backdrop
-import type { XmbColorId } from '../theme.ts' // Active XMB color identifier
 
 // CONSTANTS
 const NAVIGATION_ROUTES = ['/', '/experience', '/projects', '/blog', '/skills', '/utilities', '/contact'] // Labels come from the active language
-
-// TYPES
-type HeaderSectionProps = {
-  xmbColor: XmbColorId // Currently selected XMB color tint
-  onXmbColorChange: (nextColor: XmbColorId) => void // Updates the XMB backdrop tint
-}
 
 // FUNCTIONS
 // Returns sidebar link classes based on whether the route is active
@@ -27,8 +19,8 @@ function getNavigationLinkClass({ isActive }: { isActive: boolean }): string {
 }
 
 // ENTRY POINT
-// Sidebar with identity, primary navigation, and subtle XMB color selector
-export function HeaderSection({ xmbColor, onXmbColorChange }: HeaderSectionProps) {
+// Sidebar with identity, primary navigation, and the language switcher
+export function HeaderSection() {
   const { language, messages, changeLanguage } = useLanguage()
   const { pathname } = useLocation()
   const asideRef = useRef<HTMLElement>(null)
@@ -91,9 +83,9 @@ export function HeaderSection({ xmbColor, onXmbColorChange }: HeaderSectionProps
         </nav>
       </div>
 
-      <div data-enter className="flex items-center justify-between gap-4 border-t border-[var(--border-main)] pt-4 sm:flex-col sm:items-stretch sm:pt-5">
+      <div data-enter className="border-t border-[var(--border-main)] pt-4 sm:pt-5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-[var(--text-muted)] max-sm:sr-only">
+          <span className="text-xs font-medium text-[var(--text-muted)]">
             {messages.header.languageLabel}
           </span>
           <div
@@ -120,38 +112,6 @@ export function HeaderSection({ xmbColor, onXmbColorChange }: HeaderSectionProps
                 >
                   {option.label}
                 </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-[var(--text-muted)] max-sm:sr-only">
-            {messages.header.colorLabel}
-          </span>
-          <div
-            role="group"
-            aria-label={messages.header.colorGroupLabel}
-            className="flex items-center gap-2"
-          >
-            {XMB_COLOR_OPTIONS.map((option) => {
-              const isSelected = option.id === xmbColor
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-label={`${messages.header.colorButtonPrefix} ${messages.header.colorNames[option.id]}`}
-                  aria-pressed={isSelected}
-                  title={messages.header.colorNames[option.id]}
-                  onClick={() => runSmoothTransition(() => onXmbColorChange(option.id))}
-                  className={
-                    isSelected
-                      ? 'h-5 w-5 cursor-pointer rounded-full ring-2 ring-white ring-offset-2 ring-offset-neutral-950 transition-transform'
-                      : 'h-5 w-5 cursor-pointer rounded-full opacity-65 transition-opacity hover:opacity-100'
-                  }
-                  style={{ backgroundColor: option.swatch }}
-                />
               )
             })}
           </div>

@@ -6,40 +6,8 @@
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1); /* Gentle ease-out shared by hovers, entrances, and view transitions */
 }
 
-/* Base XMB Carbon theme inspired by classic PS3 */
-:root,
-[data-xmb="carbon"] {
-  --bg-page: radial-gradient(circle at 18% 12%, #232329 0%, #111114 48%, #070709 100%);
-  --bg-rail: rgba(18, 18, 22, 0.78);
-  --bg-surface: rgba(20, 20, 24, 0.74);
-  --bg-surface-muted: rgba(34, 34, 40, 0.68);
-  --bg-badge: rgba(228, 228, 231, 0.12);
-  --border-main: rgba(161, 161, 170, 0.2);
-  --border-strong: rgba(228, 228, 231, 0.55);
-  --text-primary: #fafafa;
-  --text-secondary: #d4d4d8;
-  --text-muted: #a1a1aa;
-  --accent: #e4e4e7;
-  --accent-soft: rgba(228, 228, 231, 0.12);
-  --surface-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.8);
-  --surface-blur: 16px;
-}
-
-/* Emerald XMB tint */
-[data-xmb="emerald"] {
-  --bg-page: radial-gradient(circle at 18% 12%, #0c2c24 0%, #071915 48%, #040c0a 100%);
-  --bg-rail: rgba(9, 24, 20, 0.78);
-  --bg-surface: rgba(11, 29, 24, 0.74);
-  --bg-surface-muted: rgba(18, 44, 37, 0.68);
-  --bg-badge: rgba(52, 211, 153, 0.15);
-  --border-main: rgba(110, 231, 183, 0.2);
-  --border-strong: rgba(52, 211, 153, 0.55);
-  --accent: #34d399;
-  --accent-soft: rgba(52, 211, 153, 0.14);
-}
-
-/* Crimson XMB tint */
-[data-xmb="crimson"] {
+/* XMB maroon theme inspired by the classic PS3 backdrop */
+:root {
   --bg-page: radial-gradient(circle at 18% 12%, #331019 0%, #1a090e 48%, #0b0406 100%);
   --bg-rail: rgba(26, 10, 15, 0.78);
   --bg-surface: rgba(31, 12, 18, 0.74);
@@ -47,21 +15,13 @@
   --bg-badge: rgba(251, 113, 133, 0.15);
   --border-main: rgba(251, 113, 133, 0.2);
   --border-strong: rgba(251, 113, 133, 0.55);
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
   --accent: #fb7185;
   --accent-soft: rgba(251, 113, 133, 0.14);
-}
-
-/* Amber XMB tint */
-[data-xmb="amber"] {
-  --bg-page: radial-gradient(circle at 18% 12%, #2e200d 0%, #181108 48%, #0a0704 100%);
-  --bg-rail: rgba(24, 18, 10, 0.78);
-  --bg-surface: rgba(29, 22, 12, 0.74);
-  --bg-surface-muted: rgba(46, 35, 19, 0.68);
-  --bg-badge: rgba(251, 191, 36, 0.15);
-  --border-main: rgba(251, 191, 36, 0.2);
-  --border-strong: rgba(251, 191, 36, 0.55);
-  --accent: #fbbf24;
-  --accent-soft: rgba(251, 191, 36, 0.14);
+  --surface-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.8);
+  --surface-blur: 16px;
 }
 
 body {
