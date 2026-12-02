@@ -170,8 +170,8 @@ function DeviceCard({ device }: { device: DeviceItem }) {
           style={{ width: `${getLogoWidthPercent(device)}%`, aspectRatio: device.ratio }}
         />
       </div>
-      <figcaption className="space-y-2 border-t border-[var(--border-main)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5">
-        <div className="flex items-center justify-between gap-2">
+      <figcaption className="@container space-y-2 border-t border-[var(--border-main)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5">
+        <div className="flex flex-col gap-0.5 @[11rem]:flex-row @[11rem]:items-center @[11rem]:justify-between @[11rem]:gap-2">
           <span className="font-display text-sm font-semibold text-[var(--text-primary)]">
             {device.name}
           </span>

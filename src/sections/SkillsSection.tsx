@@ -32,13 +32,13 @@ function SkillCard({ skill, onSelect }: { skill: SkillItem; onSelect: () => void
       data-enter-item
       aria-haspopup="dialog"
       onClick={onSelect}
-      className="logo-card flex cursor-pointer flex-col items-center justify-between gap-3 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface-muted)] px-3 py-5 transition-[translate,border-color] duration-300 ease-smooth hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+      className="logo-card flex cursor-pointer flex-col items-center justify-between gap-3 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface-muted)] px-2 py-4 transition sm:px-3 sm:py-5-[translate,border-color] duration-300 ease-smooth hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
       style={getLogoStyle(skill)}
     >
       <span className="flex h-10 w-10 items-center justify-center">
         <span aria-hidden="true" className="logo-mark h-9 w-9" />
       </span>
-      <span className="logo-caption text-center text-xs font-semibold text-[var(--text-secondary)] transition-colors duration-300 ease-smooth sm:text-sm">
+      <span className="logo-caption text-center text-xs leading-snug font-semibold text-balance text-[var(--text-secondary)] transition-colors duration-300 ease-smooth sm:text-sm">
         {localize(skill.name, language)}
       </span>
     </button>
@@ -179,7 +179,7 @@ function SkillGroup({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:grid-cols-4">
         {skills.map((skill) => (
           <SkillCard
             key={localize(skill.name, 'es')}

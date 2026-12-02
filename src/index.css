@@ -169,6 +169,18 @@ button:focus-visible {
   background: transparent;
 }
 
+/* Phone menu: a sideways strip with no scrollbar whose edges fade to hint at more links */
+@media (width < 40rem) {
+  .nav-strip {
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+  }
+
+  .nav-strip::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Keep the page from scrolling behind an open modal */
 html:has(dialog[open]) {
   overflow: hidden;
